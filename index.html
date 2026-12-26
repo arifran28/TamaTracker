@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TamaTracker - Minha Coleção</title>
+  <meta name="description" content="Marque os personagens que você obteve em cada Tamagotchi, com data de marcação. PWA offline.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff4081">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TamaTracker">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-icon" src="icons/icon-192.png" alt="" aria-hidden="true" width="40" height="40">
+      <div>
+        <h1>TamaTracker</h1>
+        <p>Sua coleção de personagens</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btnInstall" hidden title="Instalar app">Instalar</button>
+      <button type="button" class="icon-btn" id="btnSources" title="Onde obter os ícones">Ícones</button>
+      <button type="button" class="icon-btn" id="btnSettings" title="Backup e opções">⚙</button>
+    </div>
+  </header>
+
+  <div class="update-banner" id="updateBanner" hidden>
+    <span id="updateText">Nova versão disponível.</span>
+    <button type="button" class="btn btn-primary" id="btnUpdate">Atualizar</button>
+  </div>
+
+  <section class="panel">
+    <label class="field-label" for="modelSelect">Modelo do Tamagotchi</label>
+    <div class="select-wrap">
+      <select id="modelSelect" aria-label="Selecionar modelo de Tamagotchi"></select>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-top">
+        <span class="stats" id="stats"></span>
+        <span class="percent" id="percent"></span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </section>
+
+  <section class="tools">
+    <div class="search-wrap">
+      <span aria-hidden="true">🔍</span>
+      <input type="search" id="searchInput" placeholder="Buscar personagem..." autocomplete="off">
+    </div>
+    <div class="filters" role="group" aria-label="Filtrar personagens">
+      <button type="button" class="filter active" data-filter="all">Todos</button>
+      <button type="button" class="filter" data-filter="obtained">Obtidos</button>
+      <button type="button" class="filter" data-filter="missing">Faltando</button>
+    </div>
+  </section>
+
+  <div class="hint">Toque no card para marcar • toque na data para escolher outra data</div>
+  <div class="grid" id="charGrid"></div>
+  <div class="empty" id="emptyState" hidden>Nenhum personagem encontrado.</div>
+
+  <footer class="footer">
+    Dados salvos neste dispositivo • ícones da <a href="https://tamagotchi.fandom.com" target="_blank" rel="noopener">Tamagotchi Wiki</a>
+  </footer>
+</div>
+
+<!-- Modal de detalhes do personagem -->
+<div class="modal-backdrop" id="detailModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button type="button" class="modal-close" data-close aria-label="Fechar">✕</button>
+    <div class="detail-sprite" id="detailSprite"></div>
+    <h2 id="detailName"></h2>
+    <p class="detail-model" id="detailModel"></p>
+    <div class="detail-status" id="detailStatus"></div>
+    <label class="field-label" for="detailDate" id="detailDateLabel" hidden>Data de marcação</label>
+    <input type="date" id="detailDate" hidden>
+    <p class="detail-note" id="detailNote" hidden></p>
+    <div class="detail-actions">
+      <button type="button" class="btn btn-primary" id="detailToggle"></button>
+      <a class="btn btn-secondary" id="detailWiki" target="_blank" rel="noopener">Ver na Wiki ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de fontes dos ícones -->
+<div class="modal-backdrop" id="sourcesModal" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+    <button type="button" class="modal-close" data-close aria-label="Fechar">✕</button>
+    <h2 id="sourcesTitle">Onde obter os ícones</h2>
+    <p class="modal-intro">
+      Todos os sprites usados neste app vêm da <strong>Tamagotchi Wiki (Fandom)</strong>, categoria de personagens de cada modelo.
+      Os ícones já estão baixados em <code>&lt;modelo&gt;/</code> (por exemplo <code>smart/</code>) para o app funcionar offline.
+      Para atualizar ou adicionar novos, execute <code>python3 scripts/baixar_icones.py</code>.
+      Veja também o arquivo <code>GUIA-ICONES.md</code> com o passo a passo completo.
+    </p>
+    <div id="sourcesList" class="sources-list"></div>
+    <p class="modal-foot">Use os sprites para uso pessoal, respeitando os direitos da Bandai e da comunidade.</p>
+  </div>
+</div>
+
+<!-- Modal de backup / opções -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <button type="button" class="modal-close" data-close aria-label="Fechar">✕</button>
+    <h2 id="settingsTitle">Backup e opções</h2>
+    <p class="modal-intro">Sua coleção fica salva apenas neste navegador. Faça backup para não perder as datas.</p>
+    <div class="settings-actions">
+      <button type="button" class="btn btn-primary" id="btnExport">Exportar backup (.json)</button>
+      <button type="button" class="btn btn-primary" id="btnPdf">Salvar coleção em PDF</button>
+      <button type="button" class="btn btn-secondary" id="btnImport">Importar backup</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button type="button" class="btn btn-danger" id="btnClearModel">Limpar modelo atual</button>
+      <button type="button" class="btn btn-danger" id="btnClearAll">Apagar toda a coleção</button>
+    </div>
+    <div class="update-box">
+      <p>Versão instalada: <strong id="appVersion"></strong></p>
+      <div class="settings-actions">
+        <button type="button" class="btn btn-secondary" id="btnCheckUpdate">Verificar atualização</button>
+        <button type="button" class="btn btn-primary" id="btnUpdateNow" hidden>Atualizar agora</button>
+      </div>
+      <p class="modal-foot" id="updateStatus"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/tamas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

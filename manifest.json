@@ -1,0 +1,47 @@
+{
+  "name": "TamaTracker - Minha Coleção Tamagotchi",
+  "short_name": "TamaTracker",
+  "description": "Acompanhe os personagens que você obteve em cada modelo de Tamagotchi, com data de marcação. Funciona offline.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fff5f8",
+  "theme_color": "#ff4081",
+  "categories": ["games", "hobbies", "lifestyle"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tamagotchi Smart",
+      "url": "./index.html?model=smart"
+    },
+    {
+      "name": "Tamagotchi Uni",
+      "url": "./index.html?model=uni"
+    },
+    {
+      "name": "Tamagotchi Pix",
+      "url": "./index.html?model=pix"
+    }
+  ]
+}
