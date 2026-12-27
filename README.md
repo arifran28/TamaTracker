@@ -42,6 +42,7 @@ Ao mudar o app, aumente a versão em dois lugares, com o mesmo número:
 
 1. `APP_VERSION` em `app.js`
 2. `"version"` em `version.json`
+3. O `?v=` de `styles.css`, `data/tamas.js` e `app.js` no `index.html`, para o navegador buscar os arquivos novos
 
 Quem já usa o app vê a faixa "Nova versão ... disponível" ao abrir ou voltar para a aba. O botão **Atualizar** limpa o cache e recarrega o app. As marcações ficam salvas no navegador e não são apagadas.
 

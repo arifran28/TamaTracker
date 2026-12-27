@@ -1,6 +1,6 @@
 /* TamaTracker Service Worker — app shell + ícones locais funcionam offline */
-const CACHE_SHELL = 'tama-shell-v4';
-const CACHE_ICONS = 'tama-icons-v4';
+const CACHE_SHELL = 'tama-shell-v5';
+const CACHE_ICONS = 'tama-icons-v5';
 
 const SHELL = [
   './',
@@ -73,17 +73,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Demais arquivos do app: cache-first com atualização silenciosa (stale-while-revalidate)
+  // Demais arquivos do app (JS, CSS, dados): rede primeiro, cache só quando offline
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const rede = fetch(request, { cache: 'no-cache' }).then((resp) => {
+    fetch(request, { cache: 'no-cache' })
+      .then((resp) => {
         if (resp.ok) {
           const copy = resp.clone();
           caches.open(CACHE_SHELL).then((c) => c.put(request, copy));
         }
         return resp;
-      }).catch(() => cached);
-      return cached || rede;
-    })
+      })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });
