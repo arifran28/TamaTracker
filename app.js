@@ -5,7 +5,7 @@
   const DATA = window.TAMA_DATA || { models: [], characters: {} };
   const STORAGE_KEY = 'tamaProgress';
   const MODEL_KEY = 'tamaModel';
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
 
   const $ = (id) => document.getElementById(id);
   const modelSelect = $('modelSelect');
@@ -414,15 +414,21 @@
   /* ---- Verificação e atualização do app ---- */
   $('appVersion').textContent = APP_VERSION;
 
+  let mensagemNova = '';
+
   async function buscarVersaoNova() {
     const resp = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!resp.ok) throw new Error('resposta inválida');
     const info = await resp.json();
+    mensagemNova = info.mensagem || '';
     return String(info.version || '');
   }
 
+  let versaoNova = null;
+
   function mostrarAtualizacao(nova) {
-    $('updateText').textContent = `Nova versão ${nova} disponível (você usa a ${APP_VERSION}). Suas marcações são mantidas.`;
+    versaoNova = nova;
+    $('updateText').textContent = `Nova versão ${nova} disponível (você usa a ${APP_VERSION}). ${mensagemNova} Suas marcações são mantidas.`.replace(/\s+/g, ' ');
     $('updateBanner').hidden = false;
     $('btnUpdateNow').hidden = false;
   }
@@ -437,9 +443,14 @@
     try {
       const nova = await buscarVersaoNova();
       if (nova && nova !== APP_VERSION) {
+        if (sessionStorage.getItem('tamaUpdateTry') === nova) {
+          status.textContent = `A versão ${nova} não foi aplicada neste navegador. Feche todas as abas do app e abra de novo. Se continuar, use Ctrl+Shift+R.`;
+          return;
+        }
         mostrarAtualizacao(nova);
         status.textContent = `Atualização disponível: versão ${nova}.`;
       } else {
+        sessionStorage.removeItem('tamaUpdateTry');
         status.textContent = 'Você está com a versão mais recente.';
         if (manual) showToast('Você já está na versão mais recente.');
       }
@@ -469,6 +480,7 @@
       showToast('Não foi possível atualizar. Tente de novo.');
       return;
     }
+    if (versaoNova) sessionStorage.setItem('tamaUpdateTry', versaoNova);
     location.reload();
   }
 
